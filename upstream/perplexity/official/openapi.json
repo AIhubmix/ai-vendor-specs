@@ -6562,7 +6562,9 @@
             "mcp_approval_response": "#/components/schemas/McpApprovalResponseInput",
             "mcp_approval_request": "#/components/schemas/McpApprovalRequestInput",
             "mcp_call": "#/components/schemas/McpCallInput",
-            "mcp_list_tools": "#/components/schemas/McpListToolsInput"
+            "mcp_list_tools": "#/components/schemas/McpListToolsInput",
+            "program": "#/components/schemas/ProgramOutputItem",
+            "program_output": "#/components/schemas/ProgramResultOutputItem"
           },
           "propertyName": "type"
         },
@@ -6587,6 +6589,12 @@
           },
           {
             "$ref": "#/components/schemas/McpListToolsInput"
+          },
+          {
+            "$ref": "#/components/schemas/ProgramOutputItem"
+          },
+          {
+            "$ref": "#/components/schemas/ProgramResultOutputItem"
           }
         ],
         "title": "InputItem"
@@ -6694,7 +6702,9 @@
             "sandbox_write_file": "#/components/schemas/SandboxWriteFileOutputItem",
             "sandbox_read_file": "#/components/schemas/SandboxReadFileOutputItem",
             "share_file": "#/components/schemas/ShareFileOutputItem",
-            "skill_loaded": "#/components/schemas/SkillLoadedOutputItem"
+            "skill_loaded": "#/components/schemas/SkillLoadedOutputItem",
+            "program": "#/components/schemas/ProgramOutputItem",
+            "program_output": "#/components/schemas/ProgramResultOutputItem"
           },
           "propertyName": "type"
         },
@@ -6746,6 +6756,12 @@
           },
           {
             "$ref": "#/components/schemas/ToolSearchOutputItem"
+          },
+          {
+            "$ref": "#/components/schemas/ProgramOutputItem"
+          },
+          {
+            "$ref": "#/components/schemas/ProgramResultOutputItem"
           }
         ],
         "title": "OutputItem"
@@ -7451,6 +7467,9 @@
               "function_call"
             ],
             "type": "string"
+          },
+          "caller": {
+            "$ref": "#/components/schemas/ProgramToolCaller"
           }
         },
         "required": [
@@ -7527,6 +7546,9 @@
               "function_call_output"
             ],
             "type": "string"
+          },
+          "caller": {
+            "$ref": "#/components/schemas/ProgramToolCaller"
           }
         },
         "required": [
@@ -7616,6 +7638,9 @@
               "function_call"
             ],
             "type": "string"
+          },
+          "caller": {
+            "$ref": "#/components/schemas/ProgramToolCaller"
           }
         },
         "required": [
@@ -7653,6 +7678,14 @@
               "function"
             ],
             "type": "string"
+          },
+          "allowed_callers": {
+            "$ref": "#/components/schemas/AllowedToolCallers"
+          },
+          "output_schema": {
+            "additionalProperties": true,
+            "description": "JSON Schema describing the function result available to JavaScript programs",
+            "type": "object"
           }
         },
         "required": [
@@ -7673,7 +7706,8 @@
             "web_search": "#/components/schemas/WebSearchTool",
             "image_search": "#/components/schemas/ImageSearchTool",
             "mcp": "#/components/schemas/McpTool",
-            "connector": "#/components/schemas/ConnectorTool"
+            "connector": "#/components/schemas/ConnectorTool",
+            "programmatic_tool_calling": "#/components/schemas/ProgrammaticToolCallingTool"
           },
           "propertyName": "type"
         },
@@ -7704,6 +7738,9 @@
           },
           {
             "$ref": "#/components/schemas/ConnectorTool"
+          },
+          {
+            "$ref": "#/components/schemas/ProgrammaticToolCallingTool"
           }
         ],
         "title": "Tool"
@@ -7865,6 +7902,9 @@
           "user_location": {
             "$ref": "#/components/schemas/ToolUserLocation",
             "description": "User's location for search personalization"
+          },
+          "allowed_callers": {
+            "$ref": "#/components/schemas/AllowedToolCallers"
           }
         },
         "required": [
@@ -7939,6 +7979,9 @@
           },
           "filters": {
             "$ref": "#/components/schemas/ImageSearchFilters"
+          },
+          "allowed_callers": {
+            "$ref": "#/components/schemas/AllowedToolCallers"
           }
         },
         "required": [
@@ -7956,6 +7999,9 @@
               "finance_search"
             ],
             "type": "string"
+          },
+          "allowed_callers": {
+            "$ref": "#/components/schemas/AllowedToolCallers"
           }
         },
         "required": [
@@ -7987,6 +8033,9 @@
                 "description": "Fetch each page as of this RFC 3339 time with a time zone, such as 2026-11-01T00:00:00Z. It must not be in the future or more than 365 days ago."
               }
             }
+          },
+          "allowed_callers": {
+            "$ref": "#/components/schemas/AllowedToolCallers"
           }
         },
         "required": [
@@ -8018,6 +8067,9 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 20000
+          },
+          "allowed_callers": {
+            "$ref": "#/components/schemas/AllowedToolCallers"
           }
         },
         "required": [
@@ -8035,6 +8087,9 @@
               "sandbox"
             ],
             "type": "string"
+          },
+          "allowed_callers": {
+            "$ref": "#/components/schemas/AllowedToolCallers"
           }
         },
         "required": [
@@ -9621,6 +9676,9 @@
           "require_approval": {
             "description": "Approval policy for this server's tool calls. Omitted, null, or `\"never\"` runs every call automatically; `\"always\"` gates every call; the object form filters by exact tool name and reported read-only classification.",
             "$ref": "#/components/schemas/RequireApproval"
+          },
+          "allowed_callers": {
+            "$ref": "#/components/schemas/AllowedToolCallers"
           }
         },
         "required": [
@@ -14104,6 +14162,134 @@
             "description": "The tokens the decision model read to score the pages (page text plus the questions), billed as Decisions API input tokens."
           }
         }
+      },
+      "AllowedToolCallers": {
+        "description": "How the model can call the tool. `direct` lets the model call the tool directly. `programmatic` lets a Code Mode program call the tool, and the request must also have the `programmatic_tool_calling` tool. When omitted, the model calls the tool directly.",
+        "items": {
+          "enum": [
+            "direct",
+            "programmatic"
+          ],
+          "type": "string"
+        },
+        "minItems": 1,
+        "maxItems": 2,
+        "uniqueItems": true,
+        "type": "array",
+        "title": "AllowedToolCallers"
+      },
+      "ProgrammaticToolCallingTool": {
+        "additionalProperties": false,
+        "description": "Turns on Code Mode. The model can write JavaScript programs that call the tools that have `programmatic` in `allowed_callers`.",
+        "properties": {
+          "type": {
+            "description": "Tool type identifier",
+            "enum": [
+              "programmatic_tool_calling"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "title": "ProgrammaticToolCallingTool"
+      },
+      "ProgramOutputItem": {
+        "description": "A JavaScript program that the model wrote in Code Mode.",
+        "properties": {
+          "call_id": {
+            "description": "Connects the program to its `program_output` item",
+            "type": "string"
+          },
+          "code": {
+            "description": "JavaScript source of the program",
+            "type": "string"
+          },
+          "fingerprint": {
+            "description": "Opaque value. Send it back unchanged when you send the item in `input`.",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "program"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "call_id",
+          "code",
+          "fingerprint"
+        ],
+        "type": "object",
+        "title": "ProgramOutputItem"
+      },
+      "ProgramResultOutputItem": {
+        "description": "The output of a Code Mode program.",
+        "properties": {
+          "call_id": {
+            "description": "The `call_id` of the `program` item",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "result": {
+            "description": "JSON string. The parsed object has `format`. It can also have `output`, an array of the text objects that the program sent, and `error`, the error that stopped the program.",
+            "type": "string"
+          },
+          "status": {
+            "description": "`incomplete` when the program stops because of an error",
+            "enum": [
+              "completed",
+              "incomplete"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "program_output"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "call_id",
+          "result",
+          "status"
+        ],
+        "type": "object",
+        "title": "ProgramResultOutputItem"
+      },
+      "ProgramToolCaller": {
+        "description": "Identifies the Code Mode program that issued a function call.",
+        "properties": {
+          "caller_id": {
+            "description": "The `call_id` of the `program` item that issued this call",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "program"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "caller_id"
+        ],
+        "title": "ProgramToolCaller",
+        "type": "object"
       },
       "OrchestratorChatChatCompletionAllowedTools": {
         "type": "object",
