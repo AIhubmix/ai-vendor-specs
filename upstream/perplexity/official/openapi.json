@@ -14242,7 +14242,7 @@
             "type": "string"
           },
           "result": {
-            "description": "JSON string. The parsed object has `format`. It can also have `output`, an array of the text objects that the program sent, and `error`, the error that stopped the program.",
+            "description": "JSON string. The parsed object has `format`. It can also have `output`, an array of the text objects that the program sent, and `error`, the error that stopped the program. When the program is still running after 10 seconds, the parsed object has `cell_id` and `status` with the value `running`.",
             "type": "string"
           },
           "status": {
