@@ -969,11 +969,7 @@
 										"type": "integer",
 										"description": "本次写入缓存的 Token 数量。按写入时的 TTL 计费，详见 prompt_cache_options"
 									}
-								},
-								"required": [
-									"cached_tokens",
-									"cache_write_tokens"
-								]
+								}
 							}
 						}
 					}
@@ -1041,11 +1037,7 @@
 										"type": "integer",
 										"description": "本次写入缓存的 Token 数量。按写入时的 TTL 计费，详见 prompt_cache_options"
 									}
-								},
-								"required": [
-									"cached_tokens",
-									"cache_write_tokens"
-								]
+								}
 							}
 						}
 					}
