@@ -4117,7 +4117,7 @@
       "post": {
         "summary": "Create Response",
         "operationId": "gateway_create_response",
-        "description": "Generate a model response using the OpenAI Responses schema. Set `stream: true` to receive typed server-sent events followed by `data: [DONE]`.",
+        "description": "Generate a model response using the OpenAI Responses schema. Set `stream: true` to receive typed server-sent events. The stream ends after the terminal `response.completed`, `response.incomplete`, or `response.failed` event, with no `data: [DONE]` line.",
         "security": [
           {
             "OrchestratorResponsesHTTPBearer": []
@@ -12095,8 +12095,8 @@
           "effort": {
             "type": "string",
             "maxLength": 64,
-            "pattern": "^(low|medium|high)(@[A-Za-z0-9._-]+)?$",
-            "description": "Set the effort to one of these values:\n\n- `low`\n- `medium`\n- `high`\n\nYou can add `@latest` or `@<version>` to any value. If you omit `effort` and `profile`, the service uses `low`. Do not send both `effort` and `profile`."
+            "pattern": "^(low|medium|high|xhigh|ultra)(@[A-Za-z0-9._-]+)?$",
+            "description": "Set the effort to one of these values:\n\n- `low`\n- `medium`\n- `high`\n- `xhigh`\n- `ultra`\n\nYou can add `@latest` or `@<version>` to any value. If you omit `effort` and `profile`, the service uses `low`. Do not send both `effort` and `profile`."
           },
           "profile": {
             "$ref": "#/components/schemas/MonitorAgentProfileReference"
