@@ -2,10 +2,10 @@
   "protocol": "gemini",
   "provider": "official",
   "displayName": "Google Gemini",
-  "version": "2026-12-05",
+  "version": "2026-12-06",
   "specFormat": "google-discovery",
   "source": "https://generativelanguage.googleapis.com/$discovery/rest?version=v1beta",
-  "lastSynced": "2026-12-05T11:30:54Z",
-  "hash": "sha256:1d674281f67cff755bc343790215913fb7996e38e57401f6374a8e0182474518",
+  "lastSynced": "2026-12-06T11:30:55Z",
+  "hash": "sha256:8fa8781fb0a764c42c16d5bae5f8cd6a682bf6e49bed9e2312337b596135d166",
   "autoSync": true
 }

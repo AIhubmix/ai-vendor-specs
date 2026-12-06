@@ -3809,7 +3809,7 @@
             }
           },
           "400": {
-            "description": "Invalid request: malformed JSON, a request body over 512 KiB, a null value, a wrong type or out-of-range value, zero URLs or more than 50 (or more than your usage tier allows), a parameter combination that is not allowed, an unknown parameter, including an unknown field in criteria (unsupported_param), or an unknown format (unsupported_format). Fix the request before you send it again.",
+            "description": "Invalid request: malformed JSON, a request body over 512 KiB, a null value, a wrong type or out-of-range value, zero URLs or more than 50 (or more than your usage tier allows), a parameter combination that is not allowed, a timeout_ms too short for the requested highlights, criteria, or snapshot_as_of, an unknown parameter, including an unknown field in criteria (unsupported_param), or an unknown format (unsupported_format). Fix the request before you send it again.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3922,7 +3922,7 @@
             }
           },
           "502": {
-            "description": "The request could not be completed, for example because highlights could not be computed (bad_gateway or server_error). No results are returned. You can retry.",
+            "description": "The request could not be completed, for example because highlights or criteria could not be produced for any page (bad_gateway or server_error). No results are returned. You can retry.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3949,7 +3949,7 @@
             }
           },
           "504": {
-            "description": "The request did not complete in time (gateway_timeout or timeout_error). No results are returned. You can retry.",
+            "description": "The request did not complete in time (gateway_timeout or timeout_error). No results are returned. Retry later, send fewer URLs, or raise timeout_ms if it is below the maximum.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3957,7 +3957,7 @@
                 },
                 "example": {
                   "error": {
-                    "message": "The request did not complete within timeout_ms.",
+                    "message": "The content service did not complete the request in time. Retry later, send fewer URLs, or raise timeout_ms if it is below the maximum.",
                     "type": "gateway_timeout",
                     "code": 504
                   }
@@ -13757,14 +13757,14 @@
           },
           "snapshot_as_of": {
             "type": "string",
-            "description": "Return each URL as stored at or before this RFC 3339 time with a time zone, such as 2026-11-01T00:00:00Z. It must not be in the future or more than 365 days ago. Never fetches live: a URL with no stored copy from before that time has status.type no_content. Cannot be combined with max_age_seconds, cache_only, if_modified_since, or the html and links formats."
+            "description": "Return each URL as stored at or before this RFC 3339 time with a time zone, such as 2026-11-01T00:00:00Z. It must not be in the future or more than 365 days ago. Never fetches live. A URL with no copy stored by that time has status.type no_content, with one exception: when the page is known to be published at or before that time, its earliest stored copy is checked for content later than that time and returned when none is found. Cannot be combined with max_age_seconds, cache_only, if_modified_since, or the html and links formats."
           },
           "timeout_ms": {
             "type": "integer",
             "minimum": 1000,
-            "maximum": 110000,
-            "default": 110000,
-            "description": "Time budget for fetching the pages. URLs are fetched in parallel, and a URL that does not finish in time has status.type crawl_timeout while the rest keep their content. The response can take slightly longer than this budget. With criteria, scoring may add up to 15 seconds."
+            "maximum": 120000,
+            "default": 120000,
+            "description": "Time budget for the whole request, including highlights and criteria. URLs are fetched in parallel, and a URL that is not fetched in time has status.type crawl_timeout while the rest keep their content. A value too short for the requested highlights, criteria, or snapshot_as_of is rejected with a 400. The response can take slightly longer than this budget."
           },
           "criteria": {
             "type": "object",
@@ -13794,7 +13794,7 @@
           "max_tokens_per_url": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 4096,
+            "maximum": 32768,
             "default": 1024,
             "description": "Maximum length of each page's highlights, in tokens."
           }
@@ -13908,19 +13908,10 @@
           },
           "criteria": {
             "type": "object",
-            "description": "The answer to each criteria question, keyed by question ID. Only when the request has criteria and status.type is ok; omitted when the page was not scored, and then criteria_error says why if scoring failed.",
+            "description": "The answer to each criteria question, keyed by question ID. Only when the request has criteria and status.type is ok; omitted when the page was not scored. A page whose scoring failed is not ok: it has status.type transient_error.",
             "additionalProperties": {
               "$ref": "#/components/schemas/ContextDecisionNoulAnswer"
             }
-          },
-          "criteria_error": {
-            "type": "string",
-            "enum": [
-              "timeout",
-              "overloaded",
-              "error"
-            ],
-            "description": "Why scoring failed. Only when the request has criteria, status.type is ok, and criteria is omitted; absent when the page had no text to score. timeout: scoring ran out of time. overloaded: the scoring service was at capacity. error: scoring failed for another reason."
           }
         }
       },
@@ -13942,9 +13933,11 @@
               "crawl_timeout",
               "no_text",
               "no_content",
+              "transient_error",
+              "persistent_error",
               "internal_error"
             ],
-            "description": "ok: the fetch succeeded; the result has metadata and the requested formats that are available. not_modified: unchanged since if_modified_since. invalid_url: not an absolute http or https URL. blocked: the URL is blocked and was not fetched. bot_challenge: the site answered with a bot challenge. crawl_failed: the fetch failed. crawl_timeout: fetching the page timed out. no_text: the page has no text, and formats has markdown. no_content: no content was found for the URL. internal_error: the URL could not be read; retry later."
+            "description": "ok: the fetch succeeded; the result has metadata and the requested formats that are available. not_modified: unchanged since if_modified_since. invalid_url: not an absolute http or https URL. blocked: the URL is blocked and was not fetched. bot_challenge: the site answered with a bot challenge. crawl_failed: the fetch failed. crawl_timeout: fetching the page timed out. no_text: the page has no text, and the request asks for markdown, highlights, or criteria. no_content: no content was found for the URL. transient_error: the page could not be read or checked against snapshot_as_of, or its highlights or criteria could not be produced; retry later. persistent_error: the page cannot be returned; a retry gives the same result. internal_error: the page could not be returned because of an error on our side."
           },
           "status_code": {
             "type": "integer",
@@ -13962,7 +13955,7 @@
         "required": [
           "source_url"
         ],
-        "description": "Returned when status.type is ok or not_modified, whatever formats asks for. A field without a value is omitted. Other meta tags in the page's head (name, property, or itemprop) with a non-empty name and value are returned under their lowercased name, such as og:title: a string, or an array of the distinct values in page order when the page repeats the tag.",
+        "description": "Returned when status.type is ok or not_modified, whatever formats asks for. A field without a value is omitted. Other meta tags in the page's head (name, property, or itemprop) with a non-empty name and value are returned under their lowercased name, such as og:title: a string, or an array of the distinct values in page order when the page repeats the tag. title, description, and author use the page's meta tag of the same name when no other value is found. With snapshot_as_of, no other meta tags are returned, and title, description, and author have no such fallback.",
         "properties": {
           "source_url": {
             "type": "string",
@@ -14159,7 +14152,7 @@
           "input_tokens": {
             "type": "integer",
             "format": "int64",
-            "description": "The tokens the decision model read to score the pages (page text plus the questions), billed as Decisions API input tokens."
+            "description": "The tokens the decision model read to score the pages whose status.type is ok (page text plus the questions), billed as Decisions API input tokens."
           }
         }
       },
