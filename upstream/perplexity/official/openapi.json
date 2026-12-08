@@ -4803,6 +4803,12 @@
                 "minimum": 1,
                 "type": "integer"
               },
+              "max_tokens_per_page": {
+                "description": "Maximum tokens of page text in each result's `snippet`, 1 to 1,000,000. Lower values return shorter snippets. When omitted, a default applies. Does not change the price.",
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
               "search_type": {
                 "default": "web",
                 "description": "Search type: `web` for general web search, `fast` for lower-latency web search, or `people` for people search. `max_results` above 20 is only supported for `people`.",
@@ -13739,6 +13745,9 @@
           "highlights": {
             "$ref": "#/components/schemas/ContextHighlights"
           },
+          "markdown": {
+            "$ref": "#/components/schemas/ContextMarkdownOptions"
+          },
           "if_modified_since": {
             "type": "string",
             "description": "A metadata.last_modified value from an earlier response, in IMF-fixdate form such as Thu, 03 Dec 1992 08:37:20 GMT. Requires exactly one URL and max_age_seconds 0. If the page has not changed since then, its result has status.type not_modified and no content, so keep the content you already have."
@@ -13757,7 +13766,7 @@
           },
           "snapshot_as_of": {
             "type": "string",
-            "description": "Return each URL as stored at or before this RFC 3339 time with a time zone, such as 2026-11-01T00:00:00Z. It must not be in the future or more than 365 days ago. Never fetches live. A URL with no copy stored by that time has status.type no_content, with one exception: when the page is known to be published at or before that time, its earliest stored copy is checked for content later than that time and returned when none is found. Cannot be combined with max_age_seconds, cache_only, if_modified_since, or the html and links formats."
+            "description": "Return each URL as stored at or before this RFC 3339 time with a time zone, such as 2026-11-01T00:00:00Z. It must not be in the future or more than 365 days ago. Never fetches live. A URL with no copy stored by that time has status.type no_content, with one exception: when the page is known to be published at or before that time, its earliest stored copy is checked for content later than that time and returned when none is found. Cannot be combined with max_age_seconds, cache_only, if_modified_since, markdown.inline_links, or the html and links formats."
           },
           "timeout_ms": {
             "type": "integer",
@@ -13797,6 +13806,16 @@
             "maximum": 32768,
             "default": 1024,
             "description": "Maximum length of each page's highlights, in tokens."
+          },
+          "subqueries": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "description": "Up to 4 more things to find, each 1 to 1024 characters with a non-whitespace character. query still picks the parts of each page that highlights come from; subqueries only help choose the passages kept inside those parts. The query and all subqueries share max_tokens_per_url. [] is the same as omitting subqueries."
           }
         }
       },
@@ -14283,6 +14302,19 @@
         ],
         "title": "ProgramToolCaller",
         "type": "object"
+      },
+      "ContextMarkdownOptions": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "description": "Markdown settings. Allowed only when formats includes markdown or is omitted.",
+        "properties": {
+          "inline_links": {
+            "type": "boolean",
+            "default": false,
+            "description": "When true, links in markdown are written as [text](absolute URL) instead of only their text. The option does not change highlights, criteria, or the rest of markdown. Some links stay plain text, such as links inside code, links without text, links whose text spans more than one line, and links to a #fragment of the same page. A page that is not HTML gets no inline links. A URL that contains ( or ) is written in angle brackets. A | in a URL is written as %7C, so that URL differs from its entry in links. Cannot be combined with snapshot_as_of."
+          }
+        }
       },
       "OrchestratorChatChatCompletionAllowedTools": {
         "type": "object",
