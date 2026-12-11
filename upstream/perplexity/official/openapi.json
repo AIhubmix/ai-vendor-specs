@@ -7713,7 +7713,8 @@
             "image_search": "#/components/schemas/ImageSearchTool",
             "mcp": "#/components/schemas/McpTool",
             "connector": "#/components/schemas/ConnectorTool",
-            "programmatic_tool_calling": "#/components/schemas/ProgrammaticToolCallingTool"
+            "programmatic_tool_calling": "#/components/schemas/ProgrammaticToolCallingTool",
+            "browser": "#/components/schemas/BrowserTool"
           },
           "propertyName": "type"
         },
@@ -7747,6 +7748,9 @@
           },
           {
             "$ref": "#/components/schemas/ProgrammaticToolCallingTool"
+          },
+          {
+            "$ref": "#/components/schemas/BrowserTool"
           }
         ],
         "title": "Tool"
@@ -14207,6 +14211,26 @@
         ],
         "type": "object",
         "title": "ProgrammaticToolCallingTool"
+      },
+      "BrowserTool": {
+        "description": "Gives the model a web browser. The model can open pages, read them, click, type, take screenshots, and download files.",
+        "properties": {
+          "type": {
+            "description": "Tool type identifier",
+            "enum": [
+              "browser"
+            ],
+            "type": "string"
+          },
+          "allowed_callers": {
+            "$ref": "#/components/schemas/AllowedToolCallers"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "title": "BrowserTool"
       },
       "ProgramOutputItem": {
         "description": "A JavaScript program that the model wrote in Code Mode.",
