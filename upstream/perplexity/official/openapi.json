@@ -724,6 +724,12 @@
                       "owned_by": "anthropic"
                     },
                     {
+                      "id": "openai/gpt-6.3-astra",
+                      "object": "model",
+                      "created": 0,
+                      "owned_by": "openai"
+                    },
+                    {
                       "id": "openai/gpt-6.2-sol",
                       "object": "model",
                       "created": 0,
@@ -1053,7 +1059,7 @@
     "/v2/analytics/computer/usage": {
       "get": {
         "summary": "Usage Analytics per Member",
-        "description": "Returns your organization's Perplexity usage broken down per member, as daily buckets. Each day lists one row per member with usage that day, keyed by email. credit_usage returns each member's total credits and a Model breakdown; query_volume carries Feature, Project and Comet. Read the available axes from categories to determine which breakdowns are available. Uses the same organization analytics API key as v1. Only complete UTC days are returned; the in-progress day is never included.",
+        "description": "Returns your organization's Perplexity usage broken down per member, as daily buckets. Each day lists one row per member with usage that day, keyed by email. credit_usage returns each member's total credits with Model and Project ID breakdowns; query_volume carries Feature, Project and Comet. Read the available axes from categories to determine which breakdowns are available. Uses the same organization analytics API key as v1. Only complete UTC days are returned; the in-progress day is never included.",
         "operationId": "getComputerUsageAnalyticsV2",
         "security": [
           {
@@ -9381,6 +9387,13 @@
               "$ref": "#/components/schemas/ComputerUsageBucket"
             }
           },
+          "project_names": {
+            "type": "object",
+            "description": "Current names of the Projects in this page's `Project ID` breakdowns, keyed by Project ID. Returned as an empty object when the page has no `Project ID` breakdown or no names are available. `__unattributed__` never has an entry. Show a Project ID that has no entry by its ID.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
           "has_more": {
             "type": "boolean",
             "description": "Whether additional complete buckets remain in the requested time window. This does not indicate whether the data has synced."
@@ -9468,6 +9481,13 @@
             "description": "Daily buckets in chronological order, each with one row per member with recorded usage for the selected dataset that day. Days with no attributable usage are omitted.",
             "items": {
               "$ref": "#/components/schemas/ComputerUsageV2Bucket"
+            }
+          },
+          "project_names": {
+            "type": "object",
+            "description": "Current names of the Projects in this page's `Project ID` breakdowns across all member rows, keyed by Project ID. Returned as an empty object when the page has no `Project ID` breakdown or no names are available. `__unattributed__` never has an entry. Show a Project ID that has no entry by its ID.",
+            "additionalProperties": {
+              "type": "string"
             }
           },
           "has_more": {
