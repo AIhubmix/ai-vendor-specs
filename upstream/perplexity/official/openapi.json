@@ -6195,6 +6195,13 @@
             "description": "System instructions for the model",
             "type": "string"
           },
+          "include": {
+            "description": "Extra output data to include in the response.",
+            "items": {
+              "$ref": "#/components/schemas/ResponseIncludable"
+            },
+            "type": "array"
+          },
           "language_preference": {
             "description": "ISO 639-1 language code for response language",
             "type": "string"
@@ -6716,7 +6723,8 @@
             "share_file": "#/components/schemas/ShareFileOutputItem",
             "skill_loaded": "#/components/schemas/SkillLoadedOutputItem",
             "program": "#/components/schemas/ProgramOutputItem",
-            "program_output": "#/components/schemas/ProgramResultOutputItem"
+            "program_output": "#/components/schemas/ProgramResultOutputItem",
+            "file_search_call": "#/components/schemas/FileSearchCallOutputItem"
           },
           "propertyName": "type"
         },
@@ -6774,6 +6782,9 @@
           },
           {
             "$ref": "#/components/schemas/ProgramResultOutputItem"
+          },
+          {
+            "$ref": "#/components/schemas/FileSearchCallOutputItem"
           }
         ],
         "title": "OutputItem"
@@ -7720,7 +7731,8 @@
             "mcp": "#/components/schemas/McpTool",
             "connector": "#/components/schemas/ConnectorTool",
             "programmatic_tool_calling": "#/components/schemas/ProgrammaticToolCallingTool",
-            "browser": "#/components/schemas/BrowserTool"
+            "browser": "#/components/schemas/BrowserTool",
+            "file_search": "#/components/schemas/FileSearchTool"
           },
           "propertyName": "type"
         },
@@ -7757,6 +7769,9 @@
           },
           {
             "$ref": "#/components/schemas/BrowserTool"
+          },
+          {
+            "$ref": "#/components/schemas/FileSearchTool"
           }
         ],
         "title": "Tool"
@@ -9663,6 +9678,165 @@
         ],
         "type": "object",
         "title": "McpCallOutputItem"
+      },
+      "FileSearchCallOutputItem": {
+        "type": "object",
+        "description": "One file_search tool call, matching OpenAI's file_search_call\nitem. `results` and metadata `answers` are set only when the request includes\n`file_search_call.results`. `filters`, `errors`, `action`, `arguments`, `answers`\nand `error` are fields OpenAI's item does not have.",
+        "required": [
+          "type",
+          "id",
+          "status",
+          "queries"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "file_search_call"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "`in_progress`, `searching`, `completed`, `incomplete` or `failed`."
+          },
+          "queries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "results": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FileSearchCallResult"
+            }
+          },
+          "filters": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The attribute filter the model added to this search, in the same shape as `tools[].filters`. Omitted when the model added none."
+          },
+          "errors": {
+            "type": "array",
+            "description": "One entry for each namespace whose query or schema lookup failed, and for put and status one entry for each file that failed. Omitted when none failed.",
+            "items": {
+              "$ref": "#/components/schemas/FileSearchCallError"
+            }
+          },
+          "action": {
+            "type": "string",
+            "description": "`query` for a count or group-by call, `schema` for metadata discovery, `get` to read one file's chunks in order, `put` to add files to a private namespace, `status` to read their indexing status. Omitted for passage searches."
+          },
+          "arguments": {
+            "type": "string",
+            "description": "Original model arguments as JSON for a query, schema, get or status call, before normalization. Omitted for put, whose per-file results are in `answers`. Caller namespace and filter restrictions still apply."
+          },
+          "answers": {
+            "type": "array",
+            "description": "Successful query, schema, get, put or status answers by namespace. Included only with `file_search_call.results`; errors remain visible without it.",
+            "items": {
+              "$ref": "#/components/schemas/FileSearchCallAnswer"
+            }
+          },
+          "error": {
+            "type": "string",
+            "description": "Call-level failure of any action (search, query, schema, get, put or status), including invalid arguments, saying what went wrong. A get that starts past the end of the file completes with an error that says so. A put or status call where some files failed is `incomplete` and says how many failed."
+          }
+        },
+        "title": "FileSearchCallOutputItem"
+      },
+      "FileSearchCallResult": {
+        "type": "object",
+        "description": "One hit, with OpenAI's result fields plus `title`, `page_numbers` and `namespace`.\n`text` is cut at 8 KB. `score` is the scaled rank score described at\n`ranking_options.score_threshold`. `attributes` is the file's Universal Platform\nmetadata, so unlike OpenAI's it can hold lists and more than 16 keys.",
+        "required": [
+          "file_id",
+          "filename",
+          "score",
+          "text"
+        ],
+        "properties": {
+          "file_id": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number",
+            "format": "double"
+          },
+          "title": {
+            "type": "string",
+            "description": "The file's title, or its filename when the file has no title."
+          },
+          "text": {
+            "type": "string"
+          },
+          "page_numbers": {
+            "type": "array",
+            "description": "Pages the passage comes from, counted from 1; absent for Markdown, plain text or a DOCX without page-break markers, and [1] for files indexed before page numbers until they are uploaded again.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "namespace": {
+            "type": "string",
+            "description": "The id of the namespace the hit came from, as the request named it."
+          }
+        },
+        "title": "FileSearchCallResult"
+      },
+      "FileSearchCallError": {
+        "type": "object",
+        "description": "Why the query or schema lookup of one namespace failed, or for put and status why one file failed (`type` is `file_failed`), with the Files API's error names.",
+        "required": [
+          "namespace",
+          "type",
+          "message"
+        ],
+        "properties": {
+          "namespace": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "title": "FileSearchCallError"
+      },
+      "FileSearchCallAnswer": {
+        "type": "object",
+        "required": [
+          "namespace",
+          "answer"
+        ],
+        "properties": {
+          "namespace": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Files API count or group-by response, or for get one file's chunks in order (`file_id`, `filename`, `title`, `chunks` with `chunk_position`, `text`, `page_numbers` and `row`, and `next_start`, null at the end of the file). For put and status, `files` with one item for each file in the call (`index`, `file_id`, `status` of `processing`, `ready` or `failed`, and for a failed file `reason`, `error` and `retryable`); status also returns the Files API's `filename` and `warnings`. Includes truncation indicators when present."
+          }
+        },
+        "title": "FileSearchCallAnswer"
       },
       "McpTool": {
         "description": "Connects a user-supplied remote MCP server. Agent API discovers the server's tools when the request starts and calls them like native tools. `defer_loading: true` keeps discovered definitions out of the initial model context and lets the model search, inspect, and call them as needed. The `require_approval` contract pauses gated calls for an application decision.",
@@ -11852,8 +12026,8 @@
             "type": "integer",
             "format": "int32",
             "minimum": 1,
-            "maximum": 20,
-            "description": "Maximum search results considered per query; the run can keep fewer."
+            "maximum": 100,
+            "description": "Most new results a run reports, from 1 to 100."
           },
           "filters": {
             "$ref": "#/components/schemas/MonitorSearchFilters"
@@ -12089,9 +12263,9 @@
             "type": "integer",
             "format": "int32",
             "minimum": 1,
-            "maximum": 20,
+            "maximum": 100,
             "default": 20,
-            "description": "Maximum search results considered per query; the run can keep fewer."
+            "description": "Most new results a run reports, from 1 to 100."
           },
           "filters": {
             "$ref": "#/components/schemas/MonitorSearchFiltersRequest"
@@ -12432,6 +12606,11 @@
           },
           "metadata": {
             "$ref": "#/components/schemas/MonitorMetadata"
+          },
+          "allow_backfill": {
+            "type": "boolean",
+            "default": false,
+            "description": "Search targets only. When `true`, the first run searches without a time window and reports the best matches of any age. Later runs use the normal window."
           }
         }
       },
@@ -12581,6 +12760,10 @@
           },
           "metadata": {
             "$ref": "#/components/schemas/MonitorMetadata"
+          },
+          "allow_backfill": {
+            "type": "boolean",
+            "description": "Present and `true` when the monitor was created with `allow_backfill`."
           },
           "status": {
             "$ref": "#/components/schemas/MonitorStatus"
@@ -14251,6 +14434,153 @@
         ],
         "type": "object",
         "title": "BrowserTool"
+      },
+      "FileSearchTool": {
+        "type": "object",
+        "description": "Searches the Universal Platform namespaces of the org of the API key.\nThe key needs namespaces scopes. Zero data retention orgs get a 400.\nSet exactly one of `namespaces` or its OpenAI-compatible alias `vector_store_ids`.\nLimits that differ from OpenAI's file_search:\n- Namespaces per tool: we allow 1 to 4. OpenAI documents no limit for `vector_store_ids`.\n- Tools per request: we allow several file_search tools, with at most 8 namespaces\n  across all of them, each listed once, and the same `allowed_callers` on each.\n  OpenAI documents no limit.\n- `file_citation` annotations: OpenAI adds them to the answer text. We don't yet.",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "allowed_callers": {
+            "$ref": "#/components/schemas/AllowedToolCallers"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "file_search"
+            ]
+          },
+          "namespaces": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "1 to 4 entries, each listed once. An entry is a namespace id, or an object that also sets its permission. A plain id is read-only; set `permission` to `read_write` to let the model add files.",
+            "items": {
+              "$ref": "#/components/schemas/FileSearchNamespace"
+            }
+          },
+          "vector_store_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "OpenAI-compatible alias of `namespaces`, for OpenAI SDK clients. Prefer `namespaces`. 1 to 4 namespace ids, each read-only (`read`).",
+            "items": {
+              "type": "string"
+            }
+          },
+          "max_num_results": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Most hits returned to the model per search, 1 to 50. The model may ask for fewer on a single search, never more. When not set, the default is 10 and the model can ask for 1 to 100."
+          },
+          "filters": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "OpenAI file_search attribute filter. A comparison is\n`{\"type\": \"eq|ne|gt|gte|lt|lte|in|nin\", \"key\": \"...\", \"value\": ...}`.\nA comparison without `type` is `eq`.\nA compound is `{\"type\": \"and|or\", \"filters\": [...]}`.\nLimits OpenAI does not have: at most 4 levels and 32 nodes, keys of\n1 to 128 characters, and `in`/`nin` lists of 1 to 100 items."
+          },
+          "ranking_options": {
+            "$ref": "#/components/schemas/FileSearchRankingOptions"
+          }
+        },
+        "title": "FileSearchTool"
+      },
+      "FileSearchNamespace": {
+        "description": "A namespace id, or an object that also sets its permission.",
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "#/components/schemas/FileSearchNamespaceObject"
+          }
+        ],
+        "title": "FileSearchNamespace"
+      },
+      "FileSearchNamespaceObject": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "namespace"
+        ],
+        "properties": {
+          "namespace": {
+            "type": "string",
+            "description": "A namespace id."
+          },
+          "permission": {
+            "$ref": "#/components/schemas/FileSearchPermission"
+          }
+        },
+        "title": "FileSearchNamespaceObject"
+      },
+      "FileSearchPermission": {
+        "type": "string",
+        "enum": [
+          "read",
+          "read_write"
+        ],
+        "default": "read",
+        "description": "What the model may do in the namespace. `read` allows search, schema, query and get.\n`read_write` also allows put and status; put still needs a key with namespaces:add_content.\nThe default is `read`, so set `read_write` to let the model add files.",
+        "title": "FileSearchPermission"
+      },
+      "FileSearchRankingOptions": {
+        "type": "object",
+        "properties": {
+          "ranker": {
+            "type": "string",
+            "default": "auto",
+            "description": "`auto` (rerank on) or `none` (rerank off). The default is `auto`, also when `ranking_options` is absent. `default-2024-11-15` is an OpenAI-compatible alias of `auto`. Other values are rejected."
+          },
+          "score_threshold": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Hits scoring below this, 0 to 1, are dropped. Unlike OpenAI's similarity score, the score is the Universal Platform fused rank (RRF) score scaled to 0 to 1, where a top hit for any one query scores 1."
+          },
+          "hybrid_search": {
+            "$ref": "#/components/schemas/FileSearchHybridSearch"
+          }
+        },
+        "title": "FileSearchRankingOptions"
+      },
+      "FileSearchHybridSearch": {
+        "type": "object",
+        "description": "Turns on hybrid (dense + lexical) retrieval. The weights are Universal\nPlatform weighted_rrf weights, sent as is. When this is absent the\nsearch uses Universal Platform's default retrieval. Both weights are\nrequired. Each weight takes its name or its OpenAI-compatible alias, not both.\nUnlike OpenAI, neither weight can be 0.",
+        "properties": {
+          "dense_weight": {
+            "type": "number",
+            "format": "double",
+            "description": "Weight of the dense (embedding) ranking. Above 0, at most 100."
+          },
+          "lexical_weight": {
+            "type": "number",
+            "format": "double",
+            "description": "Weight of the lexical (keyword) ranking. Above 0, at most 100."
+          },
+          "embedding_weight": {
+            "type": "number",
+            "format": "double",
+            "description": "OpenAI-compatible alias of `dense_weight`. Prefer `dense_weight`."
+          },
+          "text_weight": {
+            "type": "number",
+            "format": "double",
+            "description": "OpenAI-compatible alias of `lexical_weight`. Prefer `lexical_weight`."
+          }
+        },
+        "title": "FileSearchHybridSearch"
+      },
+      "ResponseIncludable": {
+        "description": "Extra output data to include in the response. `file_search_call.results` adds `results`, and metadata `answers`, to each `file_search_call` output item; without it those fields are left out.",
+        "enum": [
+          "file_search_call.results"
+        ],
+        "type": "string",
+        "title": "ResponseIncludable"
       },
       "ProgramOutputItem": {
         "description": "A JavaScript program that the model wrote in Code Mode.",
