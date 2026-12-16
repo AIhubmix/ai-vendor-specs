@@ -2,10 +2,10 @@
   "protocol": "vertex",
   "provider": "official",
   "displayName": "Google Vertex AI",
-  "version": "2026-12-15",
+  "version": "2026-12-16",
   "specFormat": "google-discovery",
   "source": "https://raw.githubusercontent.com/googleapis/discovery-artifact-manager/master/discoveries/aiplatform.v1.json",
-  "lastSynced": "2026-12-15T11:31:59Z",
-  "hash": "sha256:4f9b657b7de2e3d4ffb0ef52aabc85907e8ba7295d2926706af4ebe51fbf2672",
+  "lastSynced": "2026-12-16T11:30:53Z",
+  "hash": "sha256:a02c213c9b58ef5e1b478f16d619d24eec4249aff19dfed0bd02f0e742d6ef3e",
   "autoSync": true
 }
