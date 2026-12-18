@@ -2,10 +2,10 @@
   "protocol": "cohere",
   "provider": "official",
   "displayName": "Cohere Official",
-  "version": "2026-12-17",
+  "version": "2026-12-18",
   "specFormat": "openapi-3.1",
   "source": "https://raw.githubusercontent.com/cohere-ai/cohere-developer-experience/main/cohere-openapi.yaml",
-  "lastSynced": "2026-12-17T11:30:59Z",
+  "lastSynced": "2026-12-18T11:30:52Z",
   "hash": "sha256:0f61b2775ea6233bcef93bd6e5ea8ed4262283d46a963b850c81478424e9e4fd",
   "autoSync": true
 }

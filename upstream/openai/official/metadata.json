@@ -2,10 +2,10 @@
   "protocol": "openai",
   "provider": "official",
   "displayName": "OpenAI Official",
-  "version": "2026-12-17",
+  "version": "2026-12-18",
   "specFormat": "openapi-3.1",
   "source": "https://app.stainless.com/api/spec/documented/openai/openapi.documented.yml",
-  "lastSynced": "2026-12-17T11:30:34Z",
-  "hash": "sha256:a718746ff87939f181e169dd6d6b16c7f5fa3dbf0772a09f529a8a912bf5fac0",
+  "lastSynced": "2026-12-18T11:30:27Z",
+  "hash": "sha256:ec273add232433ae452a820bf8e68c9781dcd3296461c7e768fc463669dcc9d6",
   "autoSync": true
 }

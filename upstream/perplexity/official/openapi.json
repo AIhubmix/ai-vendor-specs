@@ -5061,7 +5061,7 @@
                 "type": "boolean"
               },
               "snapshot_as_of": {
-                "description": "Search the web as of this RFC 3339 time with a time zone, such as `2026-11-01T00:00:00Z`. Each result comes from the copy of the page saved at or before this time. It must not be in the future or more than 365 days ago. Cannot be combined with `search_recency_filter`, the publication date filters, the last-updated filters, or `search_type` `people`. A page that can't be shown as of this time is omitted, so the response can have fewer than `max_results` results, or none.",
+                "description": "Search the web as of this RFC 3339 time with a time zone, such as `2026-11-01T00:00:00Z`. Each result comes from the copy of the page saved at or before this time. It must not be in the future or more than 730 days ago. Cannot be combined with `search_recency_filter`, the publication date filters, the last-updated filters, or `search_type` `people`. A page that can't be shown as of this time is omitted, so the response can have fewer than `max_results` results, or none.",
                 "type": "string"
               }
             },
@@ -8288,7 +8288,7 @@
             "properties": {
               "snapshot_as_of": {
                 "type": "string",
-                "description": "Fetch each page as of this RFC 3339 time with a time zone, such as 2026-11-01T00:00:00Z. It must not be in the future or more than 365 days ago."
+                "description": "Fetch each page as of this RFC 3339 time with a time zone, such as 2026-11-01T00:00:00Z. It must not be in the future or more than 730 days ago."
               }
             }
           },
@@ -8368,7 +8368,7 @@
             "properties": {
               "snapshot_as_of": {
                 "type": "string",
-                "description": "Search the web as of this RFC 3339 time with a time zone, such as 2026-11-01T00:00:00Z. It must not be in the future or more than 365 days ago. Cannot be combined with search_recency_filter, the publication date filters, or the last updated filters. Not supported when Code Mode is on."
+                "description": "Search the web as of this RFC 3339 time with a time zone, such as 2026-11-01T00:00:00Z. It must not be in the future or more than 730 days ago. Cannot be combined with search_recency_filter, the publication date filters, or the last updated filters. Not supported when Code Mode is on."
               }
             },
             "type": "object"
@@ -14422,7 +14422,7 @@
           },
           "snapshot_as_of": {
             "type": "string",
-            "description": "Return each URL as stored at or before this RFC 3339 time with a time zone, such as 2026-11-01T00:00:00Z. It must not be in the future or more than 365 days ago. Never fetches live. A URL with no copy stored by that time has status.type no_content, with one exception: when the page is known to be published at or before that time, its earliest stored copy is checked for content later than that time and returned when none is found. Cannot be combined with max_age_seconds, cache_only, if_modified_since, markdown.inline_links, or the html and links formats."
+            "description": "Return each URL as stored at or before this RFC 3339 time with a time zone, such as 2026-11-01T00:00:00Z. It must not be in the future or more than 730 days ago. Never fetches live. A URL with no copy stored by that time has status.type no_content, with one exception: when the page is known to be published at or before that time, its earliest stored copy is checked for content later than that time and returned when none is found. Cannot be combined with max_age_seconds, cache_only, if_modified_since, markdown.inline_links, or the html and links formats."
           },
           "timeout_ms": {
             "type": "integer",
