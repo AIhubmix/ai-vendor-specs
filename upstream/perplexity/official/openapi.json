@@ -702,6 +702,75 @@
         }
       }
     },
+    "/v1/agent/{id}/browser/live_view": {
+      "post": {
+        "summary": "Create Browser Live View Link",
+        "description": "Returns a link to a viewer page. The viewer page shows the browser of response `{id}` while the request runs. Send your API key and no body. Each call returns a new link. The viewer page needs no API key, so a person who has the link can watch the browser. The API does not make sure that the response exists or that it has the `browser` tool. For such an `id`, the API returns a link, and the viewer page shows `Waiting for the browser\u2026`. See [Watch the Browser](/docs/agent-api/tools/browser#watch-the-browser).",
+        "operationId": "createAgentBrowserLiveView",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Response id (`resp_<...>`)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "url",
+                    "expires_at"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "The link to the viewer page. The text after `#` is a token for this response."
+                    },
+                    "expires_at": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "The time when the link expires, in Unix seconds. This time is one hour after the request for the link."
+                    }
+                  }
+                },
+                "example": {
+                  "url": "https://api.perplexity.ai/v1/agent/live_view#lv_...",
+                  "expires_at": 1796921048
+                }
+              }
+            },
+            "description": "The link to the viewer page and the time when the link expires."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "$ref": "#/components/schemas/ErrorInfo"
+                    }
+                  }
+                }
+              }
+            },
+            "description": "The `id` has a character that is not permitted, such as `!` or `:`."
+          }
+        }
+      }
+    },
     "/v1/agent/{id}/agents/{agent}": {
       "get": {
         "description": "Retrieve child agent `{agent}` of response `{id}`. Returns a JSON snapshot by default, or an SSE reconnect with `?stream=true&starting_after=<N>`. An unknown child or a child belonging to a different parent returns `404`.",
@@ -939,6 +1008,19 @@
                       }
                     },
                     {
+                      "id": "anthropic/claude-opus-5-6",
+                      "object": "model",
+                      "created": 0,
+                      "owned_by": "anthropic",
+                      "pricing": {
+                        "input": 4,
+                        "output": 20,
+                        "cache_write": 5,
+                        "cache_read": 0.2,
+                        "unit": "usd_per_1m_tokens"
+                      }
+                    },
+                    {
                       "id": "anthropic/claude-sonnet-5",
                       "object": "model",
                       "created": 0,
@@ -948,6 +1030,19 @@
                         "output": 10,
                         "cache_write": 2.5,
                         "cache_read": 0.2,
+                        "unit": "usd_per_1m_tokens"
+                      }
+                    },
+                    {
+                      "id": "anthropic/claude-sonnet-5-6",
+                      "object": "model",
+                      "created": 0,
+                      "owned_by": "anthropic",
+                      "pricing": {
+                        "input": 2,
+                        "output": 10,
+                        "cache_write": 2.5,
+                        "cache_read": 0.1,
                         "unit": "usd_per_1m_tokens"
                       }
                     },
@@ -2468,7 +2563,7 @@
             "description": "Maximum number of batches to return"
           },
           {
-            "name": "after_id",
+            "name": "after",
             "in": "query",
             "required": false,
             "schema": {
@@ -2651,7 +2746,7 @@
             "description": "Maximum number of files to return"
           },
           {
-            "name": "after_id",
+            "name": "after",
             "in": "query",
             "required": false,
             "schema": {
@@ -5253,6 +5348,20 @@
                 "minLength": 2,
                 "type": "string"
               },
+              "latitude": {
+                "description": "Latitude of the user's location, -90 to 90, such as `37.7749`. Returns results near that point, for example for a query such as `coffee shops near me`. Send it together with `longitude`.",
+                "format": "double",
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              "longitude": {
+                "description": "Longitude of the user's location, -180 to 180, such as `-122.4194`. Send it together with `latitude`.",
+                "format": "double",
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
               "search_language_filter": {
                 "description": "ISO 639-1 language codes, such as `en` or `fr`. Returns results in those languages. Up to 20 codes.",
                 "items": {
@@ -6727,6 +6836,27 @@
             "maximum": 1,
             "minimum": 0,
             "type": "number"
+          },
+          "metadata": {
+            "type": "object",
+            "maxProperties": 16,
+            "propertyNames": {
+              "maxLength": 64
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "description": "Key-value pairs to attach to the request. You can send a maximum of 16 pairs. A key has a maximum of 64 characters. A value is a string with a maximum of 512 characters. The response returns the same pairs in `metadata`."
+          },
+          "safety_identifier": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "A stable identifier for your end user. It has a maximum of 64 characters. The response returns the same value in `safety_identifier`."
+          },
+          "user": {
+            "type": "string",
+            "description": "An identifier for your end user. The response returns the same value in `user`."
           },
           "multi_agent": {
             "allOf": [
@@ -19318,10 +19448,10 @@
           "high": "Use a higher reasoning effort to improve answer quality.",
           "medium": "Use a balanced reasoning effort.",
           "low": "Use a lower reasoning effort for faster responses.",
-          "minimal": "Use the lowest non-zero reasoning effort.",
+          "minimal": "Request minimal reasoning effort. The model may use a different effort.",
           "none": "Restrict the model from performing any reasoning before emitting a final answer.",
           "xhigh": "Use a very high reasoning effort.",
-          "max": "Use the maximum reasoning effort available."
+          "max": "Request maximum reasoning effort. The effective effort depends on the model you choose."
         }
       },
       "OrchestratorResponsesReasoningSummaryEnum": {
