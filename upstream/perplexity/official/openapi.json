@@ -462,7 +462,7 @@
     },
     "/v1/agent/{id}": {
       "get": {
-        "description": "Retrieve a response created earlier. Returns a JSON snapshot of the response. Only responses created with `store` omitted or `true` can be retrieved; `store: false` responses return a 404.",
+        "description": "Retrieve a response created earlier. Returns a JSON snapshot of the response. Only responses created with `store` omitted or `true` can be retrieved; `store: false` responses return a 404. With `stream=true` and a valid `starting_after`, the API returns an SSE stream.",
         "operationId": "retrieveAgent",
         "summary": "Retrieve Agent Response",
         "security": [
@@ -479,6 +479,26 @@
               "type": "string"
             },
             "description": "Response id (`resp_<...>`)"
+          },
+          {
+            "name": "stream",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Set `stream=true` to reconnect. This requires `starting_after`. See [Stream and reconnect](/docs/agent-api/background-mode#stream-and-reconnect)."
+          },
+          {
+            "name": "starting_after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            },
+            "description": "Use the last `sequence_number` you received. The API skips numbered events at or below this value. It ignores this parameter unless you set `stream=true`."
           }
         ],
         "responses": {
@@ -488,9 +508,24 @@
                 "schema": {
                   "$ref": "#/components/schemas/ResponsesResponse"
                 }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseStreamEvent"
+                }
               }
             },
-            "description": "JSON snapshot of the response."
+            "description": "By default, the API returns a JSON snapshot (`application/json`). With `stream=true` and a valid `starting_after`, it returns SSE events (`text/event-stream`)."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "When you set `stream=true`, supply a non-negative integer for `starting_after`."
           },
           "404": {
             "content": {
@@ -6858,6 +6893,21 @@
             "type": "string",
             "description": "An identifier for your end user. The response returns the same value in `user`."
           },
+          "truncation": {
+            "description": "Set the truncation mode to `auto` or `disabled`. If you omit this field or send `null`, the response returns an empty string. An empty string is not a valid request value.",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "disabled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "multi_agent": {
             "allOf": [
               {
@@ -6997,6 +7047,162 @@
               }
             ],
             "description": "Token usage and cost information"
+          },
+          "background": {
+            "type": "boolean",
+            "description": "The `background` value from the request. `false` when the request does not set it."
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unix timestamp. For a completed response, the value is equal to `created_at`. The value is `null` when the `status` is `queued`, `in_progress`, `incomplete`, or `cancelled`."
+          },
+          "frequency_penalty": {
+            "type": "number",
+            "description": "The API returns `0`."
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The `instructions` value from the request, or `null`."
+          },
+          "max_output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The `max_output_tokens` value from the request, or `null`."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The `metadata` object from the request. An empty object when the request does not set it."
+          },
+          "presence_penalty": {
+            "type": "number",
+            "description": "The API returns `0`."
+          },
+          "preset": {
+            "type": "string",
+            "deprecated": true,
+            "description": "Deprecated. The earlier name of `effort`. Present only when the request used an effort level. Has the same value as `effort`."
+          },
+          "prompt_cache_options": {
+            "type": "object",
+            "description": "An object with the `mode` value from `prompt_cache_options` in the request. The response does not return `ttl`. Present only when the request sets `prompt_cache_options.mode`.",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "implicit",
+                  "explicit"
+                ],
+                "description": "The prompt cache mode from the request."
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "reasoning": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "effort": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The `reasoning.effort` value from the request, or `null`."
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Has the `effort` value from `reasoning` in the request. The value is `null` when the request does not have `reasoning`."
+          },
+          "safety_identifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The `safety_identifier` value from the request, or `null`."
+          },
+          "service_tier": {
+            "type": "string",
+            "description": "The service tier of the response. See [Service tiers](/docs/agent-api/models#service-tiers)."
+          },
+          "store": {
+            "type": "boolean",
+            "description": "The `store` setting applied to this response."
+          },
+          "temperature": {
+            "type": "number",
+            "description": "The `temperature` value from the request. `1` when the request does not set it."
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "description": "The tool type, for example `web_search`."
+                }
+              }
+            },
+            "description": "The tools that the model can use for this response."
+          },
+          "top_p": {
+            "type": "number",
+            "description": "The `top_p` value from the request. `1` when the request does not set it."
+          },
+          "truncation": {
+            "type": "string",
+            "description": "The `truncation` value from the request, or an empty string if you omitted it or sent `null`."
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The `user` value from the request, or `null`."
           }
         },
         "required": [
@@ -7397,16 +7603,32 @@
       "SearchResultsOutputItem": {
         "properties": {
           "queries": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Search queries for this `web_search` call. The value is `null` in `response.output_item.added`."
           },
           "results": {
-            "items": {
-              "$ref": "#/components/schemas/SearchResult"
-            },
-            "type": "array"
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SearchResult"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Search results for this `web_search` call. The value is `null` when the search returns no results or in `response.output_item.added`."
           },
           "type": {
             "enum": [
@@ -7708,18 +7930,32 @@
         "description": "Intermediate output item emitted when the people_search tool runs. Mirrors the shape of search_results: the agent's generated queries plus a list of per-person result entries.",
         "properties": {
           "queries": {
-            "description": "Search queries the agent generated for this people_search invocation.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Search queries for this `people_search` call. The value is `null` in `response.output_item.added`."
           },
           "results": {
-            "description": "Per-person result entries. Shape matches SearchResult (id, url, title, snippet, source, last_updated).",
-            "items": {
-              "$ref": "#/components/schemas/SearchResult"
-            },
-            "type": "array"
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SearchResult"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Result entries for each person, using the `SearchResult` fields. The value is `null` when the search returns no results or in `response.output_item.added`."
           },
           "type": {
             "enum": [
@@ -7975,6 +8211,7 @@
           "effort": {
             "description": "How much effort the model should spend on reasoning",
             "enum": [
+              "none",
               "minimal",
               "low",
               "medium",
@@ -9023,7 +9260,10 @@
             "type": "integer"
           },
           "type": {
-            "$ref": "#/components/schemas/EventType"
+            "type": "string",
+            "enum": [
+              "response.created"
+            ]
           }
         },
         "required": [
@@ -9045,7 +9285,10 @@
             "type": "integer"
           },
           "type": {
-            "$ref": "#/components/schemas/EventType"
+            "type": "string",
+            "enum": [
+              "response.in_progress"
+            ]
           }
         },
         "required": [
@@ -9067,7 +9310,10 @@
             "type": "integer"
           },
           "type": {
-            "$ref": "#/components/schemas/EventType"
+            "type": "string",
+            "enum": [
+              "response.completed"
+            ]
           }
         },
         "required": [
@@ -9112,7 +9358,10 @@
             "type": "integer"
           },
           "type": {
-            "$ref": "#/components/schemas/EventType"
+            "type": "string",
+            "enum": [
+              "response.incomplete"
+            ]
           }
         },
         "required": [
@@ -9176,7 +9425,10 @@
             "type": "integer"
           },
           "type": {
-            "$ref": "#/components/schemas/EventType"
+            "type": "string",
+            "enum": [
+              "response.output_item.added"
+            ]
           }
         },
         "required": [
@@ -9204,7 +9456,10 @@
             "type": "integer"
           },
           "type": {
-            "$ref": "#/components/schemas/EventType"
+            "type": "string",
+            "enum": [
+              "response.output_item.done"
+            ]
           }
         },
         "required": [
@@ -9330,10 +9585,18 @@
             "type": "string"
           },
           "results": {
-            "items": {
-              "$ref": "#/components/schemas/SearchResult"
-            },
-            "type": "array"
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SearchResult"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Search results for the step. The value is `null` when the search returns no results."
           },
           "sequence_number": {
             "description": "Monotonically increasing sequence number for event ordering",
@@ -17136,7 +17399,7 @@
                 "$ref": "#/components/schemas/OrchestratorChatServiceTier"
               }
             ],
-            "description": "The processing tier that served the request, or `null` when none is reported."
+            "description": "The processing tier that served the request, or `null` when none is reported. For `fast` or `priority`, the `openai/gpt-6*` models report `fast` and `openai/gpt-5.4-nano` reports `default`. All other OpenAI models report `priority`."
           },
           "system_fingerprint": {
             "type": "string",
@@ -17590,7 +17853,7 @@
                 "$ref": "#/components/schemas/OrchestratorChatServiceTier"
               }
             ],
-            "description": "Processing tier for the request. `flex` halves token rates on supported OpenAI models. Google Gemini Flash models accept `flex` at the listed rates, with no discount, and a `flex` request on these models can take longer than a default request. `auto` and `default` are equivalent."
+            "description": "Processing tier for the request. OpenAI models accept `fast` as an alias for `priority`. Other models return HTTP 400 for either value. `flex` halves token rates on supported OpenAI models. Google Gemini Flash models accept `flex` at the listed rates, with no discount, and a `flex` request on these models can take longer than a default request. `auto` and `default` are equivalent."
           }
         }
       },
@@ -19514,10 +19777,11 @@
         "x-enumDescriptions": {
           "auto": "Choose a service tier automatically based on current account state.",
           "default": "Choose the default service tier.",
-          "fast": "Choose the fast service tier.",
+          "fast": "Alias for `priority`.",
           "flex": "Choose the flex service tier.",
           "priority": "Choose the priority service tier."
-        }
+        },
+        "description": "Processing tier for the request. OpenAI models accept `fast` as an alias for `priority`. Other models return HTTP 200 for both values, but the response `service_tier` is not `fast` or `priority`."
       },
       "OrchestratorResponsesCreateResponseBody": {
         "properties": {
@@ -21028,7 +21292,7 @@
           },
           "service_tier": {
             "type": "string",
-            "description": "The service tier that was used for this response."
+            "description": "The processing tier that served the request. For `fast` or `priority`, the `openai/gpt-6*` models report `fast` and `openai/gpt-5.4-nano` reports `default`. All other OpenAI models report `priority`."
           },
           "metadata": {
             "description": "Developer-defined metadata associated with the response."
