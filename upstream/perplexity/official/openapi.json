@@ -159,6 +159,333 @@
         "description": "Returns ranked web results for one query, or for up to five queries in one request. The response is a list of results, not a generated answer."
       }
     },
+    "/v1/search/images": {
+      "post": {
+        "summary": "Search images",
+        "operationId": "searchImages",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "description": "Returns ranked image results for one query. The response is a list of hits, not a generated answer. A successful request is billed as one standard Search API request, also when the response has no hits; see [Search API pricing](/docs/getting-started/pricing#search-api-pricing). A request that fails is not billed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaSearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageSearchResponse"
+                },
+                "example": {
+                  "total": 2,
+                  "hits": [
+                    {
+                      "title": "\u00bfQu\u00e9 significa \"giant panda\"? | Diccionario Ingl\u00e9s-Espa\u00f1ol Lingoland",
+                      "url": "https://lingolandedu.com/es/english-spanish-dictionary/giant-panda",
+                      "source": "lingolandedu.com",
+                      "thumbnail_url": "https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/9e4e9c3c-60ed-52d5-a20b-a312804e871c/a48a4cbd-837d-5242-9ede-d8dd86bbb7e5.jpg",
+                      "width": 400,
+                      "height": 295
+                    },
+                    {
+                      "title": "Virtual Pet Game Giant Panda",
+                      "url": "https://www.jogalo.com/urso/virtual-pet-game-giant-panda.html",
+                      "source": "jogalo.com",
+                      "thumbnail_url": "https://d2u1z1lopyfwlx.cloudfront.net/thumbnails/252eb94a-27f6-5a8a-bce9-dc7fe3ed3ed7/2a4a207e-394a-5004-89e6-00940aa0031f.jpg"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, for example a missing or blank `query`, a `size` outside 1 to 100, a field the endpoint does not accept, or a body that is not one JSON object. `error.type` is `invalid_request`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaSearchErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "expected a non-empty query and size between 1 and 100",
+                    "type": "invalid_request",
+                    "code": 400
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or invalid (`invalid_api_key`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaSearchErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid API key provided. Ensure your API key is correct and active.",
+                    "type": "invalid_api_key",
+                    "code": 401
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key cannot use this endpoint (`forbidden`). An API key limited to specific scopes gets this error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaSearchErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "This API key is not authorized for this endpoint.",
+                    "type": "forbidden",
+                    "code": 403
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (`request_rate_limit_exceeded`). The request is not billed. Wait the number of seconds in the `Retry-After` header before retrying. See [Search API rate limits](/docs/admin/rate-limits-usage-tiers#image-and-video-search).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaSearchErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Rate limit exceeded, please try again later.",
+                    "type": "request_rate_limit_exceeded",
+                    "code": 429
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The search failed (`internal_error`). No results are returned and the request is not billed. You can retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaSearchErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "images failed",
+                    "type": "internal_error",
+                    "code": 500
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The search did not complete in time (`gateway_timeout`). No results are returned and the request is not billed. You can retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaSearchErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "images timed out",
+                    "type": "gateway_timeout",
+                    "code": 504
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/search/videos": {
+      "post": {
+        "summary": "Search videos",
+        "operationId": "searchVideos",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "description": "Returns ranked video results for one query. The response is a list of hits, not a generated answer. A successful request is billed as one standard Search API request, also when the response has no hits; see [Search API pricing](/docs/getting-started/pricing#search-api-pricing). A request that fails is not billed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaSearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoSearchResponse"
+                },
+                "example": {
+                  "total": 2,
+                  "hits": [
+                    {
+                      "title": "Northern Lights Forecast",
+                      "url": "https://www.youtube.com/watch?v=dJFaBccTp-0",
+                      "source": "YouTube",
+                      "snippet": "Will you be able to see the Northern Lights across Utah tonight? Let's chat",
+                      "channel": "FOX 13 News Utah",
+                      "duration": "10:00"
+                    },
+                    {
+                      "title": "Northern Lights seen across Texas: Photos & Forecast | Northern Lights 2025",
+                      "url": "https://www.youtube.com/watch?v=_3VH2Yj_jEI",
+                      "source": "YouTube",
+                      "snippet": "Northern Lights were seen across Texas on Tuesday night. Here are some of the best aurora borealis photos and what to expect on Wednesday night. This video includes videos from WFAA in Dallas, KHOU in Houston, KVUE in Austin and CBS19 in Tyler: 0:00 - Dallas 2:17 - Houston 4:24 - Austin 4:47 - Tyler 6:47 - More Dallas 8:56 - More Houston Northern Lights Forecast: https://www.wfaa.com/article/weather/northern-lights-north-texas-dfw-dallas/287-ee29453b-2c25-4315-a769-87991fb731a6",
+                      "duration": "9:53"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, for example a missing or blank `query`, a `size` outside 1 to 100, a field the endpoint does not accept, or a body that is not one JSON object. `error.type` is `invalid_request`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaSearchErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "expected a non-empty query and size between 1 and 100",
+                    "type": "invalid_request",
+                    "code": 400
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or invalid (`invalid_api_key`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaSearchErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Invalid API key provided. Ensure your API key is correct and active.",
+                    "type": "invalid_api_key",
+                    "code": 401
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The API key cannot use this endpoint (`forbidden`). An API key limited to specific scopes gets this error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaSearchErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "This API key is not authorized for this endpoint.",
+                    "type": "forbidden",
+                    "code": 403
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (`request_rate_limit_exceeded`). The request is not billed. Wait the number of seconds in the `Retry-After` header before retrying. See [Search API rate limits](/docs/admin/rate-limits-usage-tiers#image-and-video-search).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaSearchErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "Rate limit exceeded, please try again later.",
+                    "type": "request_rate_limit_exceeded",
+                    "code": 429
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The search failed (`internal_error`). No results are returned and the request is not billed. You can retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaSearchErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "videos failed",
+                    "type": "internal_error",
+                    "code": 500
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The search did not complete in time (`gateway_timeout`). No results are returned and the request is not billed. You can retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaSearchErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "message": "videos timed out",
+                    "type": "gateway_timeout",
+                    "code": 504
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/embeddings": {
       "post": {
         "summary": "Create Embeddings",
@@ -5486,6 +5813,180 @@
               "code": {
                 "type": "integer",
                 "description": "HTTP status code."
+              }
+            },
+            "required": [
+              "message",
+              "type",
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "MediaSearchRequest": {
+        "type": "object",
+        "title": "MediaSearchRequest",
+        "description": "Request body for `POST /v1/search/images` and `POST /v1/search/videos`.",
+        "additionalProperties": false,
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "The search query. It must have at least one character that is not whitespace."
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "description": "The maximum number of hits to return. The API accepts values from 1 to 100. A response has no more than 10 hits, also when `size` is more than 10."
+          },
+          "country": {
+            "type": "string",
+            "default": "US",
+            "description": "The country code for the search, such as `US`. The API accepts any string and does not return an error for a value that is not a country code."
+          }
+        }
+      },
+      "ImageSearchHit": {
+        "type": "object",
+        "title": "ImageSearchHit",
+        "required": [
+          "title",
+          "url"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The title of the result."
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL of the page that contains the image."
+          },
+          "source": {
+            "type": "string",
+            "description": "The name or the domain of the site that has the image, when known."
+          },
+          "thumbnail_url": {
+            "type": "string",
+            "description": "The URL of a preview image, when one exists."
+          },
+          "width": {
+            "type": "integer",
+            "description": "The width of the image in pixels, when known. The preview at `thumbnail_url` can have a different width."
+          },
+          "height": {
+            "type": "integer",
+            "description": "The height of the image in pixels, when known. The preview at `thumbnail_url` can have a different height."
+          }
+        }
+      },
+      "ImageSearchResponse": {
+        "type": "object",
+        "title": "ImageSearchResponse",
+        "required": [
+          "total",
+          "hits"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "The number of hits in `hits`. It is not the number of matches on the web."
+          },
+          "hits": {
+            "type": "array",
+            "description": "The ranked image results. The array has no more than `size` items and no more than 10 items. It can be empty.",
+            "items": {
+              "$ref": "#/components/schemas/ImageSearchHit"
+            }
+          }
+        }
+      },
+      "VideoSearchHit": {
+        "type": "object",
+        "title": "VideoSearchHit",
+        "required": [
+          "title",
+          "url"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The title of the result."
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL of the video."
+          },
+          "source": {
+            "type": "string",
+            "description": "The platform that has the video, such as `YouTube`, when known."
+          },
+          "snippet": {
+            "type": "string",
+            "description": "Text that describes the video, when it exists. The text can be several thousand characters long."
+          },
+          "channel": {
+            "type": "string",
+            "description": "The channel that published the video, when known."
+          },
+          "duration": {
+            "type": "string",
+            "description": "The length of the video as text, such as `9:53` or `1:28:44`, when known."
+          }
+        }
+      },
+      "VideoSearchResponse": {
+        "type": "object",
+        "title": "VideoSearchResponse",
+        "required": [
+          "total",
+          "hits"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "The number of hits in `hits`. It is not the number of matches on the web."
+          },
+          "hits": {
+            "type": "array",
+            "description": "The ranked video results. The array has no more than `size` items and no more than 10 items. It can be empty.",
+            "items": {
+              "$ref": "#/components/schemas/VideoSearchHit"
+            }
+          }
+        }
+      },
+      "MediaSearchErrorResponse": {
+        "type": "object",
+        "title": "MediaSearchErrorResponse",
+        "description": "Error body returned by `POST /v1/search/images` and `POST /v1/search/videos`.",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "Human-readable error message."
+              },
+              "type": {
+                "type": "string",
+                "description": "Error category, such as `invalid_request`, `invalid_api_key`, `forbidden`, `request_rate_limit_exceeded`, `internal_error`, or `gateway_timeout`."
+              },
+              "code": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "The request ID. `400` and `429` errors include it. `401` errors do not."
               }
             },
             "required": [
@@ -17853,7 +18354,7 @@
                 "$ref": "#/components/schemas/OrchestratorChatServiceTier"
               }
             ],
-            "description": "Processing tier for the request. OpenAI models accept `fast` as an alias for `priority`. Other models return HTTP 400 for either value. `flex` halves token rates on supported OpenAI models. Google Gemini Flash models accept `flex` at the listed rates, with no discount, and a `flex` request on these models can take longer than a default request. `auto` and `default` are equivalent."
+            "description": "Processing tier for the request. OpenAI models accept `fast` as an alias for `priority`. Other models return HTTP 400 for either value. `flex` halves token rates on supported OpenAI models and on Google Gemini models. A `flex` request on a Google Gemini model can take longer than a default request. `auto` and `default` are equivalent."
           }
         }
       },
@@ -23737,7 +24238,8 @@
         "type": "string",
         "enum": [
           "summarized",
-          "omitted"
+          "omitted",
+          "updates"
         ]
       },
       "OrchestratorMessagesRequestMetadata": {
