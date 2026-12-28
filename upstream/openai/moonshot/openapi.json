@@ -282,7 +282,7 @@
 					},
 					"max_completion_tokens": {
 						"type": "integer",
-						"description": "聊天补全生成的最大 Token 数量。默认值因模型而异：Kimi K3 系列（kimi-k3.1-pro、kimi-k3.1-pro-highspeed、kimi-k3）默认为 131072，最大可设置为 1048576。如果结果达到最大 Token 数而未结束，finish reason 将为 \"length\"；否则为 \"stop\"。此值为期望返回的 Token 长度，而非输入加输出的总长度。如果输入 Token 数（`prompt_tokens`）与 `max_completion_tokens` 之和超过模型上下文窗口，API 会根据剩余上下文空间自动调低本次请求的生成上限，并继续处理请求。输入 Token 数本身必须小于模型上下文窗口。"
+						"description": "聊天补全生成的最大 Token 数量。默认值因模型而异：Kimi K3 系列（kimi-k3.2-flash、kimi-k3.1-pro、kimi-k3.1-pro-highspeed、kimi-k3）默认为 131072，最大可设置为 1048576。如果结果达到最大 Token 数而未结束，finish reason 将为 \"length\"；否则为 \"stop\"。此值为期望返回的 Token 长度，而非输入加输出的总长度。如果输入 Token 数（`prompt_tokens`）与 `max_completion_tokens` 之和超过模型上下文窗口，API 会根据剩余上下文空间自动调低本次请求的生成上限，并继续处理请求。输入 Token 数本身必须小于模型上下文窗口。"
 					},
 					"response_format": {
 						"type": "object",
@@ -493,7 +493,7 @@
 					},
 					"max_completion_tokens": {
 						"type": "integer",
-						"description": "聊天补全生成的最大 Token 数量。默认值因模型而异：Kimi K3 系列（kimi-k3.1-pro、kimi-k3.1-pro-highspeed、kimi-k3）默认为 131072，最大可设置为 1048576。如果结果达到最大 Token 数而未结束，finish reason 将为 \"length\"；否则为 \"stop\"。此值为期望返回的 Token 长度，而非输入加输出的总长度。如果输入 Token 数（`prompt_tokens`）与 `max_completion_tokens` 之和超过模型上下文窗口，API 会根据剩余上下文空间自动调低本次请求的生成上限，并继续处理请求。输入 Token 数本身必须小于模型上下文窗口。"
+						"description": "聊天补全生成的最大 Token 数量。默认值因模型而异：Kimi K3 系列（kimi-k3.2-flash、kimi-k3.1-pro、kimi-k3.1-pro-highspeed、kimi-k3）默认为 131072，最大可设置为 1048576。如果结果达到最大 Token 数而未结束，finish reason 将为 \"length\"；否则为 \"stop\"。此值为期望返回的 Token 长度，而非输入加输出的总长度。如果输入 Token 数（`prompt_tokens`）与 `max_completion_tokens` 之和超过模型上下文窗口，API 会根据剩余上下文空间自动调低本次请求的生成上限，并继续处理请求。输入 Token 数本身必须小于模型上下文窗口。"
 					},
 					"response_format": {
 						"type": "object",
@@ -666,20 +666,46 @@
 								"items": {
 									"$ref": "#/components/schemas/KimiK3Message"
 								}
+							}
+						},
+						"required": [
+							"messages"
+						]
+					}
+				]
+			},
+			"KimiK32FlashChatRequest": {
+				"title": "kimi-k3.2-flash",
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/KimiK3ChatRequestBase"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"model": {
+								"type": "string",
+								"description": "模型 ID",
+								"enum": [
+									"kimi-k3.2-flash"
+								],
+								"default": "kimi-k3.2-flash"
 							},
 							"reasoning_effort": {
 								"type": "string",
 								"enum": [
 									"low",
+									"medium",
 									"high",
+									"xhigh",
 									"max"
 								],
 								"default": "max",
-								"description": "Kimi K3 系列始终启用思考，并开启 Preserved Thinking。推理强度支持 low、high 和 max，默认为 max。"
+								"description": "kimi-k3.2-flash 始终启用思考，并开启 Preserved Thinking。推理强度支持 low、medium、high、xhigh 和 max，默认为 max。"
 							}
 						},
 						"required": [
-							"messages"
+							"model"
 						]
 					}
 				]
@@ -701,6 +727,16 @@
 									"kimi-k3.1-pro-highspeed"
 								],
 								"default": "kimi-k3.1-pro"
+							},
+							"reasoning_effort": {
+								"type": "string",
+								"enum": [
+									"low",
+									"high",
+									"max"
+								],
+								"default": "max",
+								"description": "Kimi K3.1 Pro 系列始终启用思考，并开启 Preserved Thinking。推理强度支持 low、high 和 max，默认为 max。"
 							}
 						},
 						"required": [
@@ -725,6 +761,16 @@
 									"kimi-k3"
 								],
 								"default": "kimi-k3"
+							},
+							"reasoning_effort": {
+								"type": "string",
+								"enum": [
+									"low",
+									"high",
+									"max"
+								],
+								"default": "max",
+								"description": "kimi-k3 始终启用思考，并开启 Preserved Thinking。推理强度支持 low、high 和 max，默认为 max。"
 							}
 						},
 						"required": [
@@ -1127,18 +1173,12 @@
 					}
 				}
 			},
-			"ResponsesRequest": {
+			"ResponsesRequestBase": {
 				"type": "object",
 				"required": [
-					"model",
 					"input"
 				],
 				"properties": {
-					"model": {
-						"type": "string",
-						"description": "使用的模型 ID。本接口当前支持 `kimi-k3.1-pro`、`kimi-k3.1-pro-highspeed` 和 `kimi-k3`。",
-						"example": "kimi-k3.1-pro"
-					},
 					"input": {
 						"description": "本次请求的输入。传字符串等价于一条 user 消息；传数组时按顺序给出带类型的 item，可包含历史对话、工具调用与工具结果。",
 						"oneOf": [
@@ -1164,23 +1204,7 @@
 					},
 					"max_output_tokens": {
 						"type": "integer",
-						"description": "本次响应最多生成的 Token 数量。Kimi K3 系列（`kimi-k3.1-pro`、`kimi-k3.1-pro-highspeed`、`kimi-k3`）默认为 131072，最大可设置为 1048576。此值为期望返回的 Token 长度，而非输入加输出的总长度。达到上限时 `status` 为 `incomplete`，`incomplete_details.reason` 为 `max_output_tokens`。"
-					},
-					"reasoning": {
-						"type": "object",
-						"description": "推理相关配置。",
-						"properties": {
-							"effort": {
-								"type": "string",
-								"enum": [
-									"low",
-									"high",
-									"max"
-								],
-								"default": "max",
-								"description": "推理强度。档位越高，模型推理越充分，通常也会带来更高的延迟与推理 Token 消耗。"
-							}
-						}
+						"description": "本次响应最多生成的 Token 数量。Kimi K3 系列（`kimi-k3.2-flash`、`kimi-k3.1-pro`、`kimi-k3.1-pro-highspeed`、`kimi-k3`）默认为 131072，最大可设置为 1048576。此值为期望返回的 Token 长度，而非输入加输出的总长度。达到上限时 `status` 为 `incomplete`，`incomplete_details.reason` 为 `max_output_tokens`。"
 					},
 					"text": {
 						"type": "object",
@@ -1269,6 +1293,129 @@
 						"description": "用于检测可能违反使用政策的用户的稳定标识符。应为唯一标识每个用户的字符串。建议对用户名或邮箱进行哈希处理以避免发送可识别信息"
 					}
 				}
+			},
+			"KimiK32FlashResponsesRequest": {
+				"title": "kimi-k3.2-flash",
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/ResponsesRequestBase"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"model": {
+								"type": "string",
+								"description": "模型 ID",
+								"enum": [
+									"kimi-k3.2-flash"
+								],
+								"default": "kimi-k3.2-flash"
+							},
+							"reasoning": {
+								"type": "object",
+								"description": "推理相关配置。",
+								"properties": {
+									"effort": {
+										"type": "string",
+										"enum": [
+											"low",
+											"medium",
+											"high",
+											"xhigh",
+											"max"
+										],
+										"default": "max",
+										"description": "推理强度，支持 low、medium、high、xhigh 和 max，默认为 max。档位越高，模型推理越充分，通常也会带来更高的延迟与推理 Token 消耗。"
+									}
+								}
+							}
+						},
+						"required": [
+							"model"
+						]
+					}
+				]
+			},
+			"KimiK31ProResponsesRequest": {
+				"title": "kimi-k3.1-pro 系列",
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/ResponsesRequestBase"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"model": {
+								"type": "string",
+								"description": "模型 ID",
+								"enum": [
+									"kimi-k3.1-pro",
+									"kimi-k3.1-pro-highspeed"
+								],
+								"default": "kimi-k3.1-pro"
+							},
+							"reasoning": {
+								"type": "object",
+								"description": "推理相关配置。",
+								"properties": {
+									"effort": {
+										"type": "string",
+										"enum": [
+											"low",
+											"high",
+											"max"
+										],
+										"default": "max",
+										"description": "推理强度，支持 low、high 和 max，默认为 max。档位越高，模型推理越充分，通常也会带来更高的延迟与推理 Token 消耗。"
+									}
+								}
+							}
+						},
+						"required": [
+							"model"
+						]
+					}
+				]
+			},
+			"KimiK3ResponsesRequest": {
+				"title": "kimi-k3",
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/ResponsesRequestBase"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"model": {
+								"type": "string",
+								"description": "模型 ID",
+								"enum": [
+									"kimi-k3"
+								],
+								"default": "kimi-k3"
+							},
+							"reasoning": {
+								"type": "object",
+								"description": "推理相关配置。",
+								"properties": {
+									"effort": {
+										"type": "string",
+										"enum": [
+											"low",
+											"high",
+											"max"
+										],
+										"default": "max",
+										"description": "推理强度，支持 low、high 和 max，默认为 max。档位越高，模型推理越充分，通常也会带来更高的延迟与推理 Token 消耗。"
+									}
+								}
+							}
+						},
+						"required": [
+							"model"
+						]
+					}
+				]
 			},
 			"ResponsesInputItem": {
 				"description": "input 数组的元素，按 `type` 区分。省略 `type` 时按 `message` 处理。",
@@ -2591,8 +2738,9 @@
 					"model": {
 						"type": "string",
 						"description": "模型 ID",
-						"default": "kimi-k3.1-pro",
+						"default": "kimi-k3.2-flash",
 						"enum": [
+							"kimi-k3.2-flash",
 							"kimi-k3.1-pro",
 							"kimi-k3.1-pro-highspeed",
 							"kimi-k3",
@@ -3619,20 +3767,30 @@
 					"type"
 				]
 			},
-			"MessagesRequest": {
-				"title": "Kimi K3 系列",
+			"MessagesOutputFormat": {
+				"type": "object",
+				"description": "结构化输出。设置后模型输出严格遵循给定 JSON Schema 的 JSON。",
+				"properties": {
+					"type": {
+						"type": "string",
+						"enum": [
+							"json_schema"
+						]
+					},
+					"schema": {
+						"type": "object",
+						"description": "输出需遵循的 JSON Schema",
+						"additionalProperties": true
+					}
+				},
+				"required": [
+					"type",
+					"schema"
+				]
+			},
+			"MessagesRequestBase": {
 				"type": "object",
 				"properties": {
-					"model": {
-						"type": "string",
-						"description": "使用的模型 ID。本接口当前支持 `kimi-k3.1-pro`、`kimi-k3.1-pro-highspeed` 和 `kimi-k3`。",
-						"enum": [
-							"kimi-k3.1-pro",
-							"kimi-k3.1-pro-highspeed",
-							"kimi-k3"
-						],
-						"default": "kimi-k3.1-pro"
-					},
 					"messages": {
 						"type": "array",
 						"description": "对话消息列表。若最后一条为 assistant 消息，模型会从该消息内容之后继续生成（Partial Mode）。",
@@ -3715,49 +3873,143 @@
 						"required": [
 							"type"
 						]
-					},
-					"output_config": {
-						"type": "object",
-						"description": "输出配置：推理强度与结构化输出",
-						"properties": {
-							"effort": {
-								"type": "string",
-								"enum": [
-									"low",
-									"high",
-									"max"
-								],
-								"default": "max",
-								"description": "推理强度，支持 low、high、max，默认 max。切换档位会破坏前缀缓存命中，建议在会话开始前确定。"
-							},
-							"format": {
-								"type": "object",
-								"description": "结构化输出。设置后模型输出严格遵循给定 JSON Schema 的 JSON。",
-								"properties": {
-									"type": {
-										"type": "string",
-										"enum": [
-											"json_schema"
-										]
-									},
-									"schema": {
-										"type": "object",
-										"description": "输出需遵循的 JSON Schema",
-										"additionalProperties": true
-									}
-								},
-								"required": [
-									"type",
-									"schema"
-								]
-							}
-						}
 					}
 				},
 				"required": [
-					"model",
 					"messages",
 					"max_tokens"
+				]
+			},
+			"KimiK32FlashMessagesRequest": {
+				"title": "kimi-k3.2-flash",
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/MessagesRequestBase"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"model": {
+								"type": "string",
+								"description": "模型 ID",
+								"enum": [
+									"kimi-k3.2-flash"
+								],
+								"default": "kimi-k3.2-flash"
+							},
+							"output_config": {
+								"type": "object",
+								"description": "输出配置：推理强度与结构化输出",
+								"properties": {
+									"effort": {
+										"type": "string",
+										"enum": [
+											"low",
+											"medium",
+											"high",
+											"xhigh",
+											"max"
+										],
+										"default": "max",
+										"description": "推理强度，支持 low、medium、high、xhigh 和 max，默认为 max。切换档位会破坏前缀缓存命中，建议在会话开始前确定。"
+									},
+									"format": {
+										"$ref": "#/components/schemas/MessagesOutputFormat"
+									}
+								}
+							}
+						},
+						"required": [
+							"model"
+						]
+					}
+				]
+			},
+			"KimiK31ProMessagesRequest": {
+				"title": "kimi-k3.1-pro 系列",
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/MessagesRequestBase"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"model": {
+								"type": "string",
+								"description": "模型 ID",
+								"enum": [
+									"kimi-k3.1-pro",
+									"kimi-k3.1-pro-highspeed"
+								],
+								"default": "kimi-k3.1-pro"
+							},
+							"output_config": {
+								"type": "object",
+								"description": "输出配置：推理强度与结构化输出",
+								"properties": {
+									"effort": {
+										"type": "string",
+										"enum": [
+											"low",
+											"high",
+											"max"
+										],
+										"default": "max",
+										"description": "推理强度，支持 low、high 和 max，默认为 max。切换档位会破坏前缀缓存命中，建议在会话开始前确定。"
+									},
+									"format": {
+										"$ref": "#/components/schemas/MessagesOutputFormat"
+									}
+								}
+							}
+						},
+						"required": [
+							"model"
+						]
+					}
+				]
+			},
+			"KimiK3MessagesRequest": {
+				"title": "kimi-k3",
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/MessagesRequestBase"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"model": {
+								"type": "string",
+								"description": "模型 ID",
+								"enum": [
+									"kimi-k3"
+								],
+								"default": "kimi-k3"
+							},
+							"output_config": {
+								"type": "object",
+								"description": "输出配置：推理强度与结构化输出",
+								"properties": {
+									"effort": {
+										"type": "string",
+										"enum": [
+											"low",
+											"high",
+											"max"
+										],
+										"default": "max",
+										"description": "推理强度，支持 low、high 和 max，默认为 max。切换档位会破坏前缀缓存命中，建议在会话开始前确定。"
+									},
+									"format": {
+										"$ref": "#/components/schemas/MessagesOutputFormat"
+									}
+								}
+							}
+						},
+						"required": [
+							"model"
+						]
+					}
 				]
 			},
 			"MessagesResponse": {
@@ -4757,6 +5009,9 @@
 							"schema": {
 								"oneOf": [
 									{
+										"$ref": "#/components/schemas/KimiK32FlashChatRequest"
+									},
+									{
 										"$ref": "#/components/schemas/KimiK31ProChatRequest"
 									},
 									{
@@ -4772,6 +5027,7 @@
 								"discriminator": {
 									"propertyName": "model",
 									"mapping": {
+										"kimi-k3.2-flash": "#/components/schemas/KimiK32FlashChatRequest",
 										"kimi-k3.1-pro": "#/components/schemas/KimiK31ProChatRequest",
 										"kimi-k3.1-pro-highspeed": "#/components/schemas/KimiK31ProChatRequest",
 										"kimi-k3": "#/components/schemas/KimiK3ChatRequest",
@@ -4880,7 +5136,26 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/ResponsesRequest"
+								"oneOf": [
+									{
+										"$ref": "#/components/schemas/KimiK32FlashResponsesRequest"
+									},
+									{
+										"$ref": "#/components/schemas/KimiK31ProResponsesRequest"
+									},
+									{
+										"$ref": "#/components/schemas/KimiK3ResponsesRequest"
+									}
+								],
+								"discriminator": {
+									"propertyName": "model",
+									"mapping": {
+										"kimi-k3.2-flash": "#/components/schemas/KimiK32FlashResponsesRequest",
+										"kimi-k3.1-pro": "#/components/schemas/KimiK31ProResponsesRequest",
+										"kimi-k3.1-pro-highspeed": "#/components/schemas/KimiK31ProResponsesRequest",
+										"kimi-k3": "#/components/schemas/KimiK3ResponsesRequest"
+									}
+								}
 							}
 						}
 					}
@@ -5001,7 +5276,26 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/MessagesRequest"
+								"oneOf": [
+									{
+										"$ref": "#/components/schemas/KimiK32FlashMessagesRequest"
+									},
+									{
+										"$ref": "#/components/schemas/KimiK31ProMessagesRequest"
+									},
+									{
+										"$ref": "#/components/schemas/KimiK3MessagesRequest"
+									}
+								],
+								"discriminator": {
+									"propertyName": "model",
+									"mapping": {
+										"kimi-k3.2-flash": "#/components/schemas/KimiK32FlashMessagesRequest",
+										"kimi-k3.1-pro": "#/components/schemas/KimiK31ProMessagesRequest",
+										"kimi-k3.1-pro-highspeed": "#/components/schemas/KimiK31ProMessagesRequest",
+										"kimi-k3": "#/components/schemas/KimiK3MessagesRequest"
+									}
+								}
 							}
 						}
 					}
