@@ -2813,7 +2813,7 @@
         "x-mint": {
           "href": "/api-reference/decisions-post"
         },
-        "description": "Evaluate one or more named questions against the content in `state`. Mix `noul`, `choice`, `score`, and `locate` questions in one request; the response returns one answer per question under the same name, plus the model name and token usage. Set `model` to `pplx-decider-v1.3`, `pplx-decider-flash-v1.3`, `pplx-decider-v1.2` or `pplx-decider-flash-v1.2`, or to the alias `pplx-decider-latest` or `pplx-decider-flash-latest`; a missing or unknown model returns `400`. Set `mode` to `web_grounding` to fetch a URL-only state and search the web before the model answers. Each search or successful URL fetch is billed. Send the key as `Authorization: Bearer <key>`; an `x-api-key` header is not read and returns `401`."
+        "description": "Evaluate one or more named questions against the content in `state`. Mix `noul`, `choice`, `score`, and `locate` questions in one request; the response returns one answer per question under the same name, plus the model name and token usage. Set `model` to `pplx-decider-v1.3`, `pplx-decider-flash-v1.3` or `pplx-decider-v1.2`, or to the alias `pplx-decider-latest` or `pplx-decider-flash-latest`; a missing or unknown model returns `400`. Set `mode` to `web_grounding` to fetch a URL-only state and search the web before the model answers. Each search or successful URL fetch is billed. Send the key as `Authorization: Bearer <key>`; an `x-api-key` header is not read and returns `401`."
       }
     },
     "/v1/batches": {
@@ -12509,7 +12509,7 @@
           "model": {
             "type": "string",
             "title": "Model",
-            "description": "The decision model: `pplx-decider-v1.3` (27B, $0.02 per million input tokens), `pplx-decider-flash-v1.3` (4B, $0.01 per million input tokens), `pplx-decider-v1.2` (27B, $0.02 per million input tokens) or `pplx-decider-flash-v1.2` (4B, $0.01 per million input tokens). The aliases `pplx-decider-latest` and `perplexity/pplx-decider-latest` select `pplx-decider-v1.3`, and `pplx-decider-flash-latest` and `perplexity/pplx-decider-flash-latest` select `pplx-decider-flash-v1.3`; an alias can move to a newer model over time. `pplx-decider-v1-27b` (27B, $0.02 per million input tokens) remains accepted, and `pplx-decider-v1.1-27b` is an alias of it. `guardian-1-decider` ($0.02 per million input tokens) is Guardian 1 Decider, a decision model for cybersecurity; the alias `guardian-decider-latest` selects it, and `perplexity/guardian-1-decider` and `perplexity/guardian-decider-latest` are also accepted. Only the v1.3 models, by name or through the `-latest` aliases, serve `locate` questions. A missing or unknown model returns `400`.",
+            "description": "The decision model: `pplx-decider-v1.3` (27B, $0.02 per million input tokens), `pplx-decider-flash-v1.3` (4B, $0.01 per million input tokens) or `pplx-decider-v1.2` (27B, $0.02 per million input tokens). The aliases `pplx-decider-latest` and `perplexity/pplx-decider-latest` select `pplx-decider-v1.3`, and `pplx-decider-flash-latest` and `perplexity/pplx-decider-flash-latest` select `pplx-decider-flash-v1.3`; an alias can move to a newer model over time. `pplx-decider-v1-27b` (27B, $0.02 per million input tokens) remains accepted, and `pplx-decider-v1.1-27b` is an alias of it. `guardian-1-decider` ($0.02 per million input tokens) is Guardian 1 Decider, a decision model for cybersecurity; the alias `guardian-decider-latest` selects it, and `perplexity/guardian-1-decider` and `perplexity/guardian-decider-latest` are also accepted. Only the v1.3 models, by name or through the `-latest` aliases, serve `locate` questions. A missing or unknown model returns `400`.",
             "example": "pplx-decider-latest"
           },
           "state": {
@@ -12733,7 +12733,7 @@
           "input_tokens",
           "output_tokens"
         ],
-        "description": "Token counts for the request and, with `mode: \"web_grounding\"`, billable grounding operations. Input tokens are billed per million at the rate of the selected model: $0.02 for `pplx-decider-v1.3`, `pplx-decider-v1.2`, and `guardian-1-decider`, and $0.01 for `pplx-decider-flash-v1.3` and `pplx-decider-flash-v1.2`. Output tokens are free."
+        "description": "Token counts for the request and, with `mode: \"web_grounding\"`, billable grounding operations. Input tokens are billed per million at the rate of the selected model: $0.02 for `pplx-decider-v1.3`, `pplx-decider-v1.2`, and `guardian-1-decider`, and $0.01 for `pplx-decider-flash-v1.3`. Output tokens are free."
       },
       "DecisionToolCallDetails": {
         "type": "object",
@@ -16302,7 +16302,7 @@
             "type": "integer",
             "format": "int32",
             "minimum": 1,
-            "description": "Output token budget per child. With a direct parent model, omitting this field inherits the parent's max_output_tokens."
+            "description": "Output token budget per child. The first task of a child and its follow-up assignments share it. With a direct parent model, omitting this field in multi_agent inherits the parent's max_output_tokens, or gives each child 16,384 when the parent has none. A predefined agent that omits this field uses the multi_agent value."
           }
         },
         "title": "ChildAgentConfig"
